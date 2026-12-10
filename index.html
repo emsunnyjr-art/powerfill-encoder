@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Powerfill Shift Encoder v5</title>
+<title>Powerfill Shift Encoder v5.4</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#1a1a2e;color:#f0f4ff;font-family:'Segoe UI',sans-serif;min-height:100vh}
@@ -105,7 +105,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <div class="topbar">
   <div>
     <div class="logo">Powerfill <span>Encoder</span></div>
-    <div class="logo-sub">Shift Report System v5.3 — live recalc</div>
+    <div class="logo-sub">Shift Report System v5.4 — live recalc</div>
   </div>
   <div class="bdgs">
     <div class="bdg" id="bdg-date">--</div>
@@ -512,7 +512,16 @@ function saveSettings(){
   localStorage.setItem('pf_stn',s);
   showSt('set-status','Saved!','status stok');
 }
+var DEFAULT_POOL='https://script.google.com/macros/s/AKfycbxDxSszRQ6S8iV2bIv66FNR03h5i1Anql_NGACREVSILZ3Qr0zQT8RDmxlLfjeRwHLY/exec';
+function applyDefaults(){
+  try{
+    if(!localStorage.getItem('pf_pool')) localStorage.setItem('pf_pool',DEFAULT_POOL);
+    var q=new URLSearchParams(location.search).get('station');
+    if(q&&q.trim()) localStorage.setItem('pf_stn',q.trim().toUpperCase());
+  }catch(e){}
+}
 function loadSettings(){
+  applyDefaults();
   G('set-key').value = localStorage.getItem('pf_key')||'';
   G('set-url').value = localStorage.getItem('pf_url')||'';
   G('set-pool').value = localStorage.getItem('pf_pool')||'';
