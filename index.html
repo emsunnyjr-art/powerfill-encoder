@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Powerfill Shift Encoder v5.4</title>
+<title>Powerfill Shift Encoder v5.5</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#1a1a2e;color:#f0f4ff;font-family:'Segoe UI',sans-serif;min-height:100vh}
@@ -105,7 +105,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <div class="topbar">
   <div>
     <div class="logo">Powerfill <span>Encoder</span></div>
-    <div class="logo-sub">Shift Report System v5.4 — live recalc</div>
+    <div class="logo-sub">Shift Report System v5.5 — live recalc</div>
   </div>
   <div class="bdgs">
     <div class="bdg" id="bdg-date">--</div>
@@ -399,6 +399,12 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
       <div style="font-size:12px;color:#8899bb;line-height:1.6;margin-bottom:10px">If this station did not operate the Date / Shift set on the Header tab, tell the pool monitor. Its stock is carried over from its last closing dip and the combined report is released.</div>
       <button class="btnmain" id="closed-btn" style="background:#2a3a5c" onclick="doClosed()">&#128683; Station closed this shift</button>
       <div class="status" id="closed-status"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="ct"><span class="dot" style="background:#e8a030"></span>Last report? No other station to follow</div>
+      <div style="font-size:12px;color:#8899bb;line-height:1.6;margin-bottom:10px">Tap AFTER you have submitted this shift. Every station that has not reported for this Date / Shift is marked closed (its stock carries over) and the combined report is sent now.</div>
+      <button class="btnmain" id="closeout-btn" style="background:#6b4a14" onclick="doCloseout()">&#9989; No other GS to follow &mdash; send combined report</button>
+      <div class="status" id="closeout-status"></div>
     </div>
   </div>
 </div><!-- /mod-shift -->
@@ -1081,6 +1087,19 @@ async function doClosed(){
     showSt('closed-status','Sent: '+stn+' closed '+d+' '+SHIFT+' at '+new Date().toLocaleTimeString('en-PH'),'status stok');
   }catch(e){ showSt('closed-status','Error: '+e.message,'status sterr'); }
   G('closed-btn').disabled=false;
+}
+async function doCloseout(){
+  var pool=localStorage.getItem('pf_pool')||'', stn=(localStorage.getItem('pf_stn')||'').trim(), d=G('h-date').value;
+  if(!pool){ alert('Set the Pool Monitor URL in Settings.'); return; }
+  if(!stn){ alert('Set this phone\'s Station Name in Settings.'); return; }
+  if(!d){ alert('Set the Date on the Header tab.'); return; }
+  if(!confirm('Submit '+stn+' '+d+' '+SHIFT+' FIRST. Then: NO other station will report this shift? All others will be marked closed and the combined report sent now.')) return;
+  G('closeout-btn').disabled=true;
+  try{
+    await fetch(pool,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({closeout:true,station:stn,date:d,shift:SHIFT})});
+    showSt('closeout-status','Sent at '+new Date().toLocaleTimeString('en-PH')+' \u2014 the combined report is going to the group.','status stok');
+  }catch(e){ showSt('closeout-status','Error: '+e.message,'status sterr'); }
+  G('closeout-btn').disabled=false;
 }
 async function doSubmit(){
   var url=localStorage.getItem('pf_url')||'', pool=localStorage.getItem('pf_pool')||'';
